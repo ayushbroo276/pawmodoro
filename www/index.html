@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pawmodoro</title>
+<style>
+  @font-face { font-family: Nunito; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/nunito-400.ttf") format("truetype"); }
+  @font-face { font-family: Nunito; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/nunito-700.ttf") format("truetype"); }
+  @font-face { font-family: Lora; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/lora-500.ttf") format("truetype"); }
+  @font-face { font-family: Lora; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/lora-600.ttf") format("truetype"); }
+  @font-face { font-family: Lora; font-style: italic; font-weight: 500; font-display: swap; src: url("fonts/lora-500-italic.ttf") format("truetype"); }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #33234a; font-family: Fredoka, "Trebuchet MS", sans-serif; background: #e9d5ee center / cover fixed; transition: background-image .8s; }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(255,245,252,.65), rgba(255,245,252,.05)); }
+  header, main, .row, .help { max-width: 1150px; margin: auto; padding: 14px 20px; }
+  header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; font-size: 24px; }
+  main { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; min-height: 85vh; align-items: center; text-align: center; animation: rise .8s ease; }
+  h1 { font-size: 48px; margin: 0 0 20px; line-height: 1.1; }
+  button, .file { font: inherit; font-size: 15px; color: inherit; border: 1px solid white; border-radius: 30px; padding: 10px 18px; margin: 4px; cursor: pointer; background: rgba(255,255,255,.65); transition: transform .2s, background-color .2s; }
+  button:hover, .file:hover { transform: translateY(-3px); background: white; }
+  button.on, button.go { background: #5b3a7e; color: white; }
+  #time { font-size: clamp(64px, 10vw, 112px); font-weight: 600; font-variant-numeric: tabular-nums; }
+  input { font: inherit; border: 0; border-radius: 10px; padding: 8px; background: rgba(255,255,255,.85); max-width: 100%; }
+  #adjust input { width: 64px; }
+  #msg { display: inline-block; background: rgba(255,255,255,.85); border-radius: 20px; padding: 12px 20px; animation: rise .5s ease; }
+  #box { height: 290px; position: relative; animation: float 4s ease-in-out infinite; }
+  #cat { width: 100%; height: 100%; object-fit: contain; }
+  #thumb { position: absolute; right: 8%; top: 40%; font-size: 60px; }
+  .bounce { animation: float .4s 4; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+  .card, .help { background: rgba(255,248,252,.7); border-radius: 26px; backdrop-filter: blur(12px); }
+  .card { padding: 20px; }
+  .help { margin-top: 20px; margin-bottom: 30px; padding: 24px; }
+  li { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
+  ul { padding: 0; }
+  .done span { text-decoration: line-through; opacity: .6; }
+  li button { margin: 0 0 0 auto; padding: 2px 10px; }
+  #places { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  #places button { margin: 0; padding: 0; border-radius: 14px; font-size: 12px; overflow: hidden; }
+  #places i { display: block; height: 70px; background-size: cover; background-position: center; }
+  details { border-top: 1px solid #c9b3d6; padding: 12px 0; }
+  .focusmode .row, .focusmode .help, .focusmode h1 { display: none; }
+  [hidden] { display: none !important; }
+  @keyframes rise { from { opacity: 0; transform: translateY(30px); } }
+  @keyframes float { 50% { transform: translateY(-12px); } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  #hat { position: absolute; top: -5px; left: 50%; transform: translateX(-50%); font-size: 70px; }
+  #name { width: 180px; text-align: center; font-size: 22px; background: rgba(255,255,255,.6); }
+  /* ----- font and colour: change these ----- */
+  :root { --ink: #352a36; --accent: #8a3f5c; }
+  body, button, input, .file { font-family: Nunito, "Trebuchet MS", sans-serif; }
+  body { color: var(--ink); }
+  h1, h2, h3, header b { font-family: Lora, Georgia, serif; }
+  h1 { font-size: clamp(38px, 6vw, 60px); font-weight: 500; margin-bottom: 8px; }
+  h1 em { color: var(--accent); }
+  #time { color: var(--ink); text-shadow: 0 2px 14px rgba(255,255,255,.8); }
+  button.on, button.go { background: var(--accent); color: white; }
+  button.go { font-size: 18px; padding: 14px 40px; }
+  .card, .help { background: rgba(255,250,245,.75); border: 1px solid rgba(255,255,255,.8); }
+  input[type=range] { accent-color: var(--accent); }
+  #subject { width: 260px; text-align: center; margin-bottom: 12px; }
+  footer { text-align: center; padding: 16px; font-weight: 700; }
+  @media (max-width: 640px) {
+    main { grid-template-columns: minmax(0, 1fr); gap: 18px; min-height: 0; padding-top: 22px; }
+    main > section { min-width: 0; }
+    .row { grid-template-columns: minmax(0, 1fr); }
+    #box { height: clamp(200px, 52vw, 290px); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <b>🐾 Pawmodoro</b>
+  <div>
+    <button onclick="document.body.classList.toggle('focusmode')">🌙 Focus mode</button>
+    <button onclick="full()">⛶ Full screen</button>
+  </div>
+</header>
+
+<main>
+  <section>
+    <h1>Settle in.<br>Your cat saved you a <em>seat.</em></h1>
+    <p>A calm timer, soft sounds and a furry study partner.</p>
+    <input id="subject" placeholder="What are you studying today?" oninput="try { localStorage.setItem('subject', this.value) } catch (e) {}"><br>
+    <button id="focus" onclick="pick('focus')">Focus</button>
+    <button id="short" onclick="pick('short')">Short break</button>
+    <button id="long" onclick="pick('long')">Long break</button>
+    <div id="time"></div>
+    <button onclick="el('adjust').hidden = !el('adjust').hidden">✏️ Adjust</button>
+    <div id="adjust" hidden>
+      <input id="h" type="number" min="0"> hr
+      <input id="m" type="number" min="0"> min
+      <input id="s" type="number" min="0"> sec
+      <button onclick="saveTime()">Save</button>
+    </div>
+    <p>
+      <button class="go" id="go" onclick="toggle()">▶ Start</button>
+      <button onclick="reset()">↻ Reset</button>
+    </p>
+  </section>
+
+  <section>
+    <input id="name" maxlength="20" placeholder="Name your cat ✎" oninput="data.name = this.value; save()"><br>
+    <p id="msg"></p>
+    <div id="box">
+      <img id="cat" src="idle.png" alt="my cat">
+      <span id="hat"></span>
+      <span id="thumb" hidden>👍</span>
+    </div>
+    <button onclick="pet()">♡ Pet</button>
+    <button onclick="play()">🧶 Play</button>
+    <button onclick="el('more').hidden = !el('more').hidden">More ▾</button>
+    <div id="more" hidden>
+      <button onclick="nextPose()">Change study pose</button>
+      <button onclick="stretch()">Stretch together</button>
+      <button onclick="treat()">Give treat (2 🐟)</button>
+      <button onclick="milk()">🥛 Give milk (3 🐟)</button>
+    </div>
+  </section>
+</main>
+
+<div class="row">
+  <section class="card">
+    <h3>☑ Today’s tasks</h3>
+    <input id="task" placeholder="What are we working on?" onkeydown="if (event.key === 'Enter') addTask()">
+    <button onclick="addTask()">+</button>
+    <ul id="tasks"></ul>
+  </section>
+  <section class="card">
+    <h3>♫ Sounds</h3>
+    <button onclick="rain()">☂ Rain</button>
+    <button onclick="noise('brown')">≋ Brown noise</button>
+    <button onclick="quiet()">Stop</button>
+    <p>Volume <input type="range" min="0" max="100" value="35" oninput="setVolume(this.value)"></p>
+    <label class="file">+ Your own music<input type="file" accept="audio/*" hidden onchange="music(this.files[0])"></label>
+    <p><audio id="player" loop hidden style="width:100%"></audio></p>
+  </section>
+  <section class="card">
+    <h3>🌸 Pick your view</h3>
+    <div id="places"></div>
+  </section>
+</div>
+
+<section class="help">
+  <h2>📈 Your progress</h2>
+  <p id="stats"></p>
+  <h2>🐟 Cat shop</h2>
+  <p>Earn 1 fish for every 5 minutes of finished focus.</p>
+  <div id="shop"></div>
+</section>
+
+<section class="help">
+  <h2>How it works</h2>
+  <p>Add a task, choose a view and press Start. Your cat studies while you focus and naps on your breaks.</p>
+  <details><summary>Can I change the times?</summary>Yes. Pick a tab, press Adjust, type the time and press Save.</details>
+  <details><summary>Can I play my own music?</summary>Yes. Press “Your own music” and choose a song from your laptop.</details>
+  <details><summary>Where are my tasks saved?</summary>In this browser, on your own device.</details>
+</section>
+
+<footer>Small steps, happy paws · <span id="today">0</span> min focused today</footer>
+
+<script>
+  const el = id => document.getElementById(id);
+
+  // ----- CAT -----
+  const poses = [
+    ["calculator.png", "Let’s solve this together 🧮"],
+    ["hard.png", "Studying hard. No giving up!"],
+    ["headset.png", "Headset on, world off 🎧"],
+    ["marker.png", "Marking the important parts ✏️"],
+    ["milk.png", "Milk break while we read 🥛"],
+    ["sleepy.png", "So sleepy... keep me awake 😴"],
+    ["cozy scarf.png", "Wrapped up warm and ready to focus 🧣"],
+    ["a little bow.png", "Dressed up for some serious studying 🎀"],
+    ["daisy crown.png", "A crown for a hard worker 🌼"],
+    ["sage beanie.png", "Beanie on, brain on 🧢"]
+  ];
+
+  // extra messages, mixed in at random
+  const extras = [
+    "One page at a time.", "You’re doing better than you think 💪", "Small steps still count.",
+    "Sip some water, please 💧", "Sit up straight, my friend!", "Phone away, eyes here 👀",
+    "I believe in you.", "Stuck? Try the easy part first.", "Future you says thank you.",
+    "Deep breath. Now continue.", "Keep going, I’m right here 🐾", "Progress beats perfect ✨",
+    "Read it, then say it in your own words.", "Just five more good minutes.", "Mistakes help you learn.",
+    "Proud of you for showing up.", "Write it down so you remember 📝", "Rest is allowed after this."
+  ];
+  let pose = 0, rotator, mode = "focus";
+
+  function hold(file, text, wait) {
+    clearTimeout(rotator);
+    if (el("cat").getAttribute("src") !== file) el("cat").animate([{ opacity: 0 }, { opacity: 1 }], 500);
+    el("cat").src = file;
+    el("msg").textContent = text;
+    el("thumb").hidden = true;
+    rotator = setTimeout(usual, wait);
+  }
+  // what the cat says before you start: change these
+  const idleLines = [
+    "When are we going to study? 👀", "I’m tired of waiting...", "Press Start, please!",
+    "Are we studying today or not?", "*yawn* Wake me when you begin 🥱", "My books are getting dusty 📚",
+    "Just 25 minutes. You can do it.", "I’m bored. Let’s learn something!", "Still scrolling? I saw that 📱",
+    "Future you is waiting.", "One little session? For me? 🥺", "Snack first, then study?",
+    "I sharpened my pencil for this ✏️", "Ready when you are."
+  ];
+  function usual() {   // naps on breaks, studies on focus
+    if (mode === "focus") {
+      if (timer) nextPose();            // studying: different cats
+      else hold("idle.png", idleLines[Math.floor(Math.random() * idleLines.length)], 6000);
+    }
+    else hold("sleepy.png", "Break time. Rest those eyes 💤", 5000);
+  }
+  function nextPose() {
+    const extra = extras[Math.floor(Math.random() * extras.length)];
+    hold(poses[pose][0], Math.random() < 0.5 ? poses[pose][1] : extra, 5000);
+    pose = (pose + 1) % poses.length;
+  }
+  const current = () => el("cat").getAttribute("src");
+  function pet() { hold(current(), "Purrr... that feels nice 💕", 3500); }
+  function play() {
+    hold(current(), "Yay, play time! 🧶", 3500);
+    el("cat").classList.remove("bounce");
+    void el("cat").offsetWidth;
+    el("cat").classList.add("bounce");
+  }
+  function stretch() { hold("sleepy.png", "Stretch with me! Arms up 🙆", 6000); }
+  function milk() {
+    if (data.fish < 3) return hold("idle.png", "I need 3 fish for milk. Let’s focus!", 4000);
+    data.fish -= 3;
+    save();
+    hold("milk.png", "Mmm, milk! You’re the best 🥛💕", 6000);
+  }
+  function treat() {
+    if (data.fish < 2) return hold("idle.png", "Not enough fish. Let’s focus and earn some!", 4000);
+    data.fish -= 2;
+    save();
+    hold("idle.png", "Yummy! Thank you 🐟", 5000);
+    el("thumb").hidden = false;
+  }
+
+  // ----- TIMER -----
+  const times = { focus: 1500, short: 300, long: 900 };
+  let seconds = 1500, timer = null;
+  const two = n => String(n).padStart(2, "0");
+
+  function show() {
+    let h = Math.floor(seconds / 3600);
+    el("time").textContent = (h ? h + ":" : "") + two(Math.floor(seconds % 3600 / 60)) + ":" + two(seconds % 60);
+  }
+  function pause() { clearInterval(timer); timer = null; el("go").textContent = "▶ Start"; }
+  function reset() { pause(); seconds = times[mode]; show(); usual(); }
+  function pick(name) {
+    el(mode).classList.remove("on");
+    mode = name;
+    el(mode).classList.add("on");
+    el("h").value = Math.floor(times[mode] / 3600);
+    el("m").value = Math.floor(times[mode] % 3600 / 60);
+    el("s").value = times[mode] % 60;
+    reset();
+  }
+  function saveTime() {
+    const read = id => Math.max(0, Math.floor(Number(el(id).value) || 0));
+    let chosen = read("h") * 3600 + read("m") * 60 + read("s");
+    if (!chosen) return hold("idle.png", "Enter a time above zero.", 3500);
+    times[mode] = chosen;
+    el("adjust").hidden = true;
+    reset();
+  }
+  function toggle() {
+    if (timer) { pause(); return usual(); }
+    wake();
+    if (!seconds) seconds = times[mode];
+    let end = Date.now() + seconds * 1000;
+    el("go").textContent = "⏸ Pause";
+    timer = setInterval(() => {
+      seconds = Math.max(0, Math.round((end - Date.now()) / 1000));
+      show();
+      if (!seconds) finish();
+    }, 250);
+    usual();
+  }
+  function finish() {
+    pause();
+    ding();
+    if (mode !== "focus") {
+      pick("focus");
+      hold("idle.png", "Break over. Press Start when ready!", 8000);
+      return;
+    }
+    const minutes = Math.round(times.focus / 60);
+    const won = Math.floor(minutes / 5);
+    data.days[day(0)] = (data.days[day(0)] || 0) + minutes;
+    data.fish += won;
+    data.sessions++;
+    save();
+    pick(data.sessions % 4 === 0 ? "long" : "short");   // long break every 4th time
+    toggle();                                            // break starts by itself
+    hold("graduation day.png", "Great job! You earned " + won + " 🐟", 10000);   // graduation cat
+  }
+
+  // ----- ALARM -----
+  function wake() { audio = audio || new AudioContext(); audio.resume(); }
+  function ding() {
+    wake();
+    [880, 1320].forEach((pitch, i) => {
+      const tone = audio.createOscillator(), loud = audio.createGain();
+      const when = audio.currentTime + i * 0.35;
+      tone.frequency.value = pitch;
+      loud.gain.setValueAtTime(0.3, when);
+      loud.gain.exponentialRampToValueAtTime(0.001, when + 1.2);
+      tone.connect(loud).connect(audio.destination);
+      tone.start(when);
+      tone.stop(when + 1.2);
+    });
+  }
+
+  // ----- SAVED PROGRESS AND SHOP -----
+  let data = { days: {}, fish: 0, sessions: 0, name: "", owned: [], hat: "", coat: "none" };
+  try { Object.assign(data, JSON.parse(localStorage.getItem("progress"))); } catch (e) {}
+
+  if (data.hat !== "🎀") data.hat = "";
+  data.coat = "none";
+
+  // date as text; 0 = today, 1 = yesterday
+  function day(ago) {
+    const d = new Date();
+    d.setDate(d.getDate() - ago);
+    return d.toLocaleDateString("en-CA");
+  }
+  function streak() {
+    let ago = data.days[day(0)] ? 0 : 1, total = 0;
+    while (data.days[day(ago)]) { total++; ago++; }
+    return total;
+  }
+
+  // name, price, type, value
+  const items = [["🎀 Bow", 10, "hat", "🎀"]];
+  function buy(name, price, type, value) {
+    if (!data.owned.includes(name)) {
+      if (data.fish < price) return hold("idle.png", "You need " + (price - data.fish) + " more fish.", 4000);
+      data.fish -= price;
+      data.owned.push(name);
+    }
+    const off = type === "hat" ? "" : "none";
+    data[type] = data[type] === value ? off : value;   // click again to take off
+    save();
+  }
+  function save() {
+    try { localStorage.setItem("progress", JSON.stringify(data)); } catch (e) {}
+    el("stats").textContent = "Today: " + (data.days[day(0)] || 0) + " min · Streak: " + streak() +
+      " days · Sessions: " + data.sessions + " · Fish: " + data.fish + " 🐟";
+    el("today").textContent = data.days[day(0)] || 0;
+    el("hat").textContent = data.hat;
+    el("cat").style.filter = data.coat;
+    el("shop").innerHTML = "";
+    items.forEach(([name, price, type, value]) => {
+      const b = document.createElement("button");
+      b.textContent = name + (data.owned.includes(name) ? (data[type] === value ? " ✓" : " (owned)") : " · " + price + " 🐟");
+      b.className = data[type] === value ? "on" : "";
+      b.onclick = () => buy(name, price, type, value);
+      el("shop").appendChild(b);
+    });
+  }
+
+  function full() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  }
+
+  // ----- TASKS -----
+  let tasks = [];
+  try { tasks = JSON.parse(localStorage.getItem("tasks")) || []; } catch (e) {}
+  function drawTasks() {
+    el("tasks").innerHTML = "";
+    tasks.forEach((task, i) => {
+      const li = document.createElement("li");
+      li.className = task.done ? "done" : "";
+      li.innerHTML = '<input type="checkbox"><span></span><button>×</button>';
+      li.querySelector("span").textContent = task.text;
+      const box = li.querySelector("input");
+      box.checked = task.done;
+      box.onchange = () => { task.done = box.checked; drawTasks(); };
+      li.querySelector("button").onclick = () => { tasks.splice(i, 1); drawTasks(); };
+      el("tasks").appendChild(li);
+    });
+    try { localStorage.setItem("tasks", JSON.stringify(tasks)); } catch (e) {}
+  }
+  function addTask() {
+    const text = el("task").value.trim();
+    if (!text) return;
+    tasks.push({ text: text, done: false });
+    el("task").value = "";
+    drawTasks();
+  }
+
+  // ----- SOUNDS (made by the browser, no files needed) -----
+  let audio, gain, source, volume = 0.35;
+  function quiet() {
+    if (source) { source.stop(); source = null; }
+    el("player").pause();
+  }
+  function noise(type) {
+    quiet();
+    audio = audio || new AudioContext();
+    audio.resume();
+    const buffer = audio.createBuffer(1, audio.sampleRate * 4, audio.sampleRate);
+    const data = buffer.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < data.length; i++) {
+      const white = Math.random() * 2 - 1;
+      last = (last + 0.02 * white) / 1.02;
+      data[i] = type === "brown" ? last * 3.5 : white * 0.25;
+    }
+    source = audio.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    gain = audio.createGain();
+    gain.gain.value = volume;
+    source.connect(gain).connect(audio.destination);
+    source.start();
+  }
+  function rain() {   // plays rain.mp3 from your folder
+    quiet();
+    const player = el("player");
+    player.src = "rain.mp3";
+    player.volume = volume;
+    player.hidden = false;
+    player.play().catch(() => {
+      player.hidden = true;
+      el("msg").textContent = "I can’t play rain.mp3. Is it in the folder?";
+    });
+  }
+  function setVolume(v) {
+    volume = v / 100;
+    el("player").volume = volume;
+    if (gain) gain.gain.value = volume;
+  }
+  function music(file) {
+    if (!file) return;
+    quiet();
+    el("player").src = URL.createObjectURL(file);
+    el("player").volume = volume;
+    el("player").hidden = false;
+    el("player").play();
+  }
+
+  // ----- VIEWS: title, your file name -----
+  const places = [
+    ["Peach hour", "peach hours"], ["Secret garden", "secret garden"], ["Rainy escape", "rainy escape"],
+    ["Alpine morning", "alpine morning"], ["After-hours library", "after hours library"], ["Coastal blossoms", "coastal blossom"]
+  ];
+  const picture = file => 'url("' + file + '.webp")';
+  function choose(file) {
+    document.body.style.backgroundImage = picture(file);
+    try { localStorage.setItem("view", file); } catch (e) {}
+  }
+  places.forEach(([title, file]) => {
+    const b = document.createElement("button");
+    b.innerHTML = "<i></i>" + title;
+    b.querySelector("i").style.backgroundImage = picture(file);
+    b.onclick = () => choose(file);
+    el("places").appendChild(b);
+  });
+  let saved = "peach hours";
+  try { saved = localStorage.getItem("view") || saved; } catch (e) {}
+  choose(saved);
+  // Space bar starts or pauses (not while typing or on a button)
+  document.addEventListener("keydown", event => {
+    if (event.code !== "Space" || event.repeat || event.target.closest("input, button, summary, audio")) return;
+    event.preventDefault();
+    toggle();
+  });
+
+  // Enter saves the time; Enter in the name box confirms the name
+  el("adjust").addEventListener("keydown", e => {
+    if (e.key === "Enter" && e.target.tagName === "INPUT") saveTime();
+  });
+  el("name").addEventListener("keydown", e => {
+    if (e.key !== "Enter") return;
+    el("name").blur();
+    hold("idle.png", data.name ? "I’m " + data.name + " now 💕" : "Give me a name!", 3500);
+  });
+
+  try { el("subject").value = localStorage.getItem("subject") || ""; } catch (e) {}
+  drawTasks();
+  el("name").value = data.name;
+  save();
+  pick("focus");
+</script>
+</body>
+</html>
