@@ -104,7 +104,7 @@
     <input id="name" maxlength="20" placeholder="Name your cat ✎" oninput="data.name = this.value; save()"><br>
     <p id="msg"></p>
     <div id="box">
-      <img id="cat" src="idle.png" alt="my cat">
+      <img id="cat" src="images/idle.png" alt="my cat">
       <span id="hat"></span>
       <span id="thumb" hidden>👍</span>
     </div>
@@ -165,16 +165,16 @@
 
   // ----- CAT -----
   const poses = [
-    ["calculator.png", "Let’s solve this together 🧮"],
-    ["hard.png", "Studying hard. No giving up!"],
-    ["headset.png", "Headset on, world off 🎧"],
-    ["marker.png", "Marking the important parts ✏️"],
-    ["milk.png", "Milk break while we read 🥛"],
-    ["sleepy.png", "So sleepy... keep me awake 😴"],
-    ["cozy scarf.png", "Wrapped up warm and ready to focus 🧣"],
-    ["a little bow.png", "Dressed up for some serious studying 🎀"],
-    ["daisy crown.png", "A crown for a hard worker 🌼"],
-    ["sage beanie.png", "Beanie on, brain on 🧢"]
+    ["images/calculator.png", "Let’s solve this together 🧮"],
+    ["images/hard.png", "Studying hard. No giving up!"],
+    ["images/headset.png", "Headset on, world off 🎧"],
+    ["images/marker.png", "Marking the important parts ✏️"],
+    ["images/milk.png", "Milk break while we read 🥛"],
+    ["images/sleepy.png", "So sleepy... keep me awake 😴"],
+    ["images/cozy scarf.png", "Wrapped up warm and ready to focus 🧣"],
+    ["images/a little bow.png", "Dressed up for some serious studying 🎀"],
+    ["images/daisy crown.png", "A crown for a hard worker 🌼"],
+    ["images/sage beanie.png", "Beanie on, brain on 🧢"]
   ];
 
   // extra messages, mixed in at random
@@ -207,9 +207,9 @@
   function usual() {   // naps on breaks, studies on focus
     if (mode === "focus") {
       if (timer) nextPose();            // studying: different cats
-      else hold("idle.png", idleLines[Math.floor(Math.random() * idleLines.length)], 6000);
+      else hold("images/idle.png", idleLines[Math.floor(Math.random() * idleLines.length)], 6000);
     }
-    else hold("sleepy.png", "Break time. Rest those eyes 💤", 5000);
+    else hold("images/sleepy.png", "Break time. Rest those eyes 💤", 5000);
   }
   function nextPose() {
     const extra = extras[Math.floor(Math.random() * extras.length)];
@@ -224,18 +224,18 @@
     void el("cat").offsetWidth;
     el("cat").classList.add("bounce");
   }
-  function stretch() { hold("sleepy.png", "Stretch with me! Arms up 🙆", 6000); }
+  function stretch() { hold("images/sleepy.png", "Stretch with me! Arms up 🙆", 6000); }
   function milk() {
-    if (data.fish < 3) return hold("idle.png", "I need 3 fish for milk. Let’s focus!", 4000);
+    if (data.fish < 3) return hold("images/idle.png", "I need 3 fish for milk. Let’s focus!", 4000);
     data.fish -= 3;
     save();
-    hold("milk.png", "Mmm, milk! You’re the best 🥛💕", 6000);
+    hold("images/milk.png", "Mmm, milk! You’re the best 🥛💕", 6000);
   }
   function treat() {
-    if (data.fish < 2) return hold("idle.png", "Not enough fish. Let’s focus and earn some!", 4000);
+    if (data.fish < 2) return hold("images/idle.png", "Not enough fish. Let’s focus and earn some!", 4000);
     data.fish -= 2;
     save();
-    hold("idle.png", "Yummy! Thank you 🐟", 5000);
+    hold("images/idle.png", "Yummy! Thank you 🐟", 5000);
     el("thumb").hidden = false;
   }
 
@@ -262,7 +262,7 @@
   function saveTime() {
     const read = id => Math.max(0, Math.floor(Number(el(id).value) || 0));
     let chosen = read("h") * 3600 + read("m") * 60 + read("s");
-    if (!chosen) return hold("idle.png", "Enter a time above zero.", 3500);
+    if (!chosen) return hold("images/idle.png", "Enter a time above zero.", 3500);
     times[mode] = chosen;
     el("adjust").hidden = true;
     reset();
@@ -285,7 +285,7 @@
     ding();
     if (mode !== "focus") {
       pick("focus");
-      hold("idle.png", "Break over. Press Start when ready!", 8000);
+      hold("images/idle.png", "Break over. Press Start when ready!", 8000);
       return;
     }
     const minutes = Math.round(times.focus / 60);
@@ -296,7 +296,7 @@
     save();
     pick(data.sessions % 4 === 0 ? "long" : "short");   // long break every 4th time
     toggle();                                            // break starts by itself
-    hold("graduation day.png", "Great job! You earned " + won + " 🐟", 10000);   // graduation cat
+    hold("images/graduation day.png", "Great job! You earned " + won + " 🐟", 10000);   // graduation cat
   }
 
   // ----- ALARM -----
@@ -338,7 +338,7 @@
   const items = [["🎀 Bow", 10, "hat", "🎀"]];
   function buy(name, price, type, value) {
     if (!data.owned.includes(name)) {
-      if (data.fish < price) return hold("idle.png", "You need " + (price - data.fish) + " more fish.", 4000);
+      if (data.fish < price) return hold("images/idle.png", "You need " + (price - data.fish) + " more fish.", 4000);
       data.fish -= price;
       data.owned.push(name);
     }
@@ -423,7 +423,7 @@
   function rain() {   // plays rain.mp3 from your folder
     quiet();
     const player = el("player");
-    player.src = "rain.mp3";
+    player.src = "audio/rain.mp3";
     player.volume = volume;
     player.hidden = false;
     player.play().catch(() => {
@@ -450,7 +450,7 @@
     ["Peach hour", "peach hours"], ["Secret garden", "secret garden"], ["Rainy escape", "rainy escape"],
     ["Alpine morning", "alpine morning"], ["After-hours library", "after hours library"], ["Coastal blossoms", "coastal blossom"]
   ];
-  const picture = file => 'url("' + file + '.webp")';
+  const picture = file => 'url("backgrounds/' + file + '.webp")';
   function choose(file) {
     document.body.style.backgroundImage = picture(file);
     try { localStorage.setItem("view", file); } catch (e) {}
@@ -479,7 +479,7 @@
   el("name").addEventListener("keydown", e => {
     if (e.key !== "Enter") return;
     el("name").blur();
-    hold("idle.png", data.name ? "I’m " + data.name + " now 💕" : "Give me a name!", 3500);
+    hold("images/idle.png", data.name ? "I’m " + data.name + " now 💕" : "Give me a name!", 3500);
   });
 
   try { el("subject").value = localStorage.getItem("subject") || ""; } catch (e) {}

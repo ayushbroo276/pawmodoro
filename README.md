@@ -10,22 +10,30 @@ Pawmodoro is a cozy focus timer and virtual cat companion. This repository packa
 - Offline images, sounds, and Nunito/Lora fonts bundled with the app
 - Responsive layout that adapts to phone screens and rotation
 
+## Folders
+
+- `www/images/` contains the cat illustrations.
+- `www/backgrounds/` contains the selectable scenes.
+- `www/audio/` contains the bundled rain sound.
+- `www/fonts/` contains the offline Nunito and Lora font files.
+- `assets/icon.png` is the source app icon; Android icon sizes are in `android/`.
+
 ## Screenshots
 
 Add screenshots of the app here.
 
 ## Install on Android
 
-1. Download `pawmodoro-debug-apk` from the **Artifacts** section of a successful run in the repository's **Actions** tab.
-2. Unzip the downloaded file and copy `app-debug.apk` to your Android phone.
+1. Open the repository's **Releases** page and download `Pawmodoro.apk`.
+2. Copy the downloaded APK to your Android phone.
 3. Open the APK on your phone and follow Android's prompts to allow installation from that source.
 4. Open Pawmodoro. Its bundled features work without an internet connection.
 
-This is a debug APK for testing, not a Play Store release.
+This is a direct-install build, not a Play Store release.
 
 ## Build
 
-The Android APK is built by GitHub Actions on pushes to `main`, pull requests, or a manual run from the **Actions** tab. The workflow installs dependencies, prepares the Android project, and uploads the debug APK as an artifact for 30 days.
+GitHub Actions builds the app on pushes to `main`, pull requests, or a manual run from the **Actions** tab. Pushing a version tag such as `v1.0.0` also builds the app and publishes `Pawmodoro.apk` in a GitHub Release.
 
 To prepare and build locally, install Node.js and the Android SDK, then run:
 
